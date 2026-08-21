@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <div>
+            <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+            <p class="page-subtitle">Keep track of your job search and applications.</p>
+        </div>
+        <a href="{% url 'job_board_list' %}" class="btn btn-primary">Browse Jobs</a>
+    </header>
+
+    <!-- Stats -->
+    <div class="dashboard-stats" role="region" aria-label="Application statistics">
+        <div class="stats-grid">
+            <article class="stat-card total">
+                <span class="stat-label">Total Applications</span>
+                <span class="stat-value">{{ total }}</span>
+            </article>
+            {% for item in status_data %}
+            <article class="stat-card {{ item.value|lower }}">
+                <span class="stat-label">{{ item.label }}</span>
+                <span class="stat-value">{{ item.count }}</span>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <section class="recent-section">
+        <h2>Recent Applications</h2>
+        {% if recent %}
+            <div class="job-grid" role="list" aria-label="Recent applications">
+                {% for app in recent %}
+                <article class="job-card" role="listitem">
+                    <header class="job-card-header">
+                        <div>
+                            <h2>{{ app.job.title }}</h2>
+                            <p class="job-title">{{ app.job.company }}</p>
+                        </div>
+                        <span class="status-badge status-{{ app.status|lower }}">{{ app.get_status_display }}</span>
+                    </header>
+
+                    <div class="job-meta">
+                        <span>Applied {{ app.applied_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div class="job-actions">
+                        <a href="{% url 'job_board_detail' app.job.pk %}" class="btn btn-primary btn-sm">View Job</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <div style="text-align:center; margin-top: var(--space-6);">
+                <a href="{% url 'my_applications' %}" class="btn btn-ghost">View All Applications</a>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No Applications Yet</h2>
+                <p>Start applying to jobs to see them here.</p>
+                <a href="{% url 'job_board_list' %}" class="btn btn-primary">Browse Jobs</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

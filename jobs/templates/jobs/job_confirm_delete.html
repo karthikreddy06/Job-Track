@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Job - JobTrack{% endblock %}
+
+{% block content %}
+<div class="delete-confirmation">
+    <div class="delete-card" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <h1 id="delete-title">Delete Application?</h1>
+        <p>Are you sure you want to permanently delete this job application? This action cannot be undone.</p>
+
+        <div class="job-info">
+            <div class="job-info-row">
+                <span class="job-info-label">Company</span>
+                <span class="job-info-value">{{ job.company }}</span>
+            </div>
+            <div class="job-info-row">
+                <span class="job-info-label">Position</span>
+                <span class="job-info-value">{{ job.job_title }}</span>
+            </div>
+        </div>
+
+        <p class="delete-warning">This will permanently remove the application and all its data.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{% url 'job_list' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-danger">Delete Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

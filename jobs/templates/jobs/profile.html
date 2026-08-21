@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+    <header class="page-header">
+        <h1>Profile</h1>
+        <p class="page-subtitle">Manage your professional information</p>
+    </header>
+
+    {% if messages %}
+    <div class="messages" role="alert" aria-live="polite">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Profile Completion -->
+    <section class="card completion-card">
+        <div class="completion-inner">
+            <div>
+                <h3>Profile completeness</h3>
+                <p class="completion-text">
+                    {% if profile_completeness == 100 %}
+                        Profile complete ✓
+                    {% else %}
+                        Complete your profile to help employers understand your background.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="completion-bar-wrap">
+                <div class="completion-bar" role="progressbar" aria-valuenow="{{ profile_completeness }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="completion-fill" style="width: {{ profile_completeness }}%;"></div>
+                </div>
+                <span class="completion-percent">{{ profile_completeness }}%</span>
+            </div>
+        </div>
+    </section>
+
+<form method="post" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+
+        <!-- Profile Header -->
+        <section class="card profile-header-card">
+            <div class="profile-header-inner">
+                <div class="avatar-wrapper">
+                    {% if has_photo %}
+                        <img src="{{ profile.profile_photo.url }}" alt="{{ user.get_full_name|default:user.username }}" class="avatar-img" id="avatarPreview">
+                    {% else %}
+                        <div class="avatar-initials" id="avatarInitials">{{ user.get_full_name|first|upper|default:user.username|first|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="profile-header-info">
+                    <h2>{{ user.get_full_name|default:user.username }}</h2>
+                    <p class="username">@{{ user.username }}</p>
+                    <span class="badge badge-role">{{ profile.get_role_display }}</span>
+                </div>
+            </div>
+            <!-- Change Photo button inside header -->
+            <div class="photo-change-wrap">
+                <button type="button" class="btn btn-photo" id="photoBtn">Change Photo</button>
+                {{ profile_form.profile_photo }}
+                {% if profile_form.profile_photo.errors %}<div class="field-error">{{ profile_form.profile_photo.errors }}</div>{% endif %}
+                <p class="photo-hint">JPG, PNG or WEBP • max 5 MB</p>
+            </div>
+        </section>
+
+        <!-- Personal Information -->
+        <section class="card form-section accent-blue">
+            <h3>Personal Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+                    {{ user_form.first_name }}
+                    {% if user_form.first_name.errors %}<div class="field-error">{{ user_form.first_name.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+                    {{ user_form.last_name }}
+                    {% if user_form.last_name.errors %}<div class="field-error">{{ user_form.last_name.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ user_form.email.id_for_label }}">Email</label>
+                    {{ user_form.email }}
+                    {% if user_form.email.errors %}<div class="field-error">{{ user_form.email.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.phone.id_for_label }}">Phone</label>
+                    {{ profile_form.phone }}
+                    {% if profile_form.phone.errors %}<div class="field-error">{{ profile_form.phone.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.location.id_for_label }}">Location</label>
+                    {{ profile_form.location }}
+                    {% if profile_form.location.errors %}<div class="field-error">{{ profile_form.location.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {% if profile.role == "SEEKER" %}
+        <!-- Professional Information -->
+        <section class="card form-section accent-purple">
+            <h3>Professional Information</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="{{ profile_form.skills.id_for_label }}">Professional Headline / Skills</label>
+                    {{ profile_form.skills }}
+                    {% if profile_form.skills.errors %}<div class="field-error">{{ profile_form.skills.errors }}</div>{% endif %}
+                    <small class="helper-text">Comma‑separated, e.g. Python, Django, React, SQL</small>
+                </div>
+                <div class="form-group full-width">
+                    <label for="{{ profile_form.bio.id_for_label }}">Bio</label>
+                    {{ profile_form.bio }}
+                    {% if profile_form.bio.errors %}<div class="field-error">{{ profile_form.bio.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.contact_email.id_for_label }}">Contact Email</label>
+                    {{ profile_form.contact_email }}
+                    {% if profile_form.contact_email.errors %}<div class="field-error">{{ profile_form.contact_email.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <!-- Employer Company Information -->
+        <section class="card form-section accent-purple">
+            <h3>Company Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ profile_form.company_name.id_for_label }}">Company Name</label>
+                    {{ profile_form.company_name }}
+                    {% if profile_form.company_name.errors %}<div class="field-error">{{ profile_form.company_name.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.company_website.id_for_label }}">Company Website</label>
+                    {{ profile_form.company_website }}
+                    {% if profile_form.company_website.errors %}<div class="field-error">{{ profile_form.company_website.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.company_location.id_for_label }}">Company Location</label>
+                    {{ profile_form.company_location }}
+                    {% if profile_form.company_location.errors %}<div class="field-error">{{ profile_form.company_location.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.contact_phone.id_for_label }}">Contact Phone</label>
+                    {{ profile_form.contact_phone }}
+                    {% if profile_form.contact_phone.errors %}<div class="field-error">{{ profile_form.contact_phone.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.contact_email.id_for_label }}">Contact Email</label>
+                    {{ profile_form.contact_email }}
+                    {% if profile_form.contact_email.errors %}<div class="field-error">{{ profile_form.contact_email.errors }}</div>{% endif %}
+                </div>
+                <div class="form-group full-width">
+                    <label for="{{ profile_form.company_description.id_for_label }}">Company Description</label>
+                    {{ profile_form.company_description }}
+                    {% if profile_form.company_description.errors %}<div class="field-error">{{ profile_form.company_description.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Account Information -->
+        <section class="card form-section accent-slate">
+            <h3>Account</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" value="{{ user.username }}" readonly class="form-input readonly">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <input type="text" value="{{ profile.get_role_display }}" readonly class="form-input readonly">
+                </div>
+            </div>
+        </section>
+
+        {% if profile.role == "SEEKER" %}
+        <!-- Resume -->
+        <section class="card form-section accent-green">
+            <h3>Resume</h3>
+            <div class="resume-card">
+                {% if has_resume %}
+                    <div class="resume-info">
+                        <svg class="resume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <div>
+                            <strong>{{ profile.resume.name|cut:"resumes/" }}</strong>
+                            <span class="resume-meta">PDF • Uploaded</span>
+                        </div>
+                    </div>
+                    <div class="resume-actions">
+                        <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-primary btn-sm">View Resume</a>
+                        <label for="{{ profile_form.resume.id_for_label }}" class="btn btn-secondary btn-sm">Replace Resume</label>
+                    </div>
+                {% else %}
+                    <div class="resume-empty">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <p>No resume uploaded yet</p>
+                        <label for="{{ profile_form.resume.id_for_label }}" class="btn btn-primary btn-sm">Upload Resume</label>
+                    </div>
+                {% endif %}
+                {{ profile_form.resume }}
+                {% if profile_form.resume.errors %}<div class="field-error">{{ profile_form.resume.errors }}</div>{% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Profile Status -->
+        <section class="card form-section accent-slate">
+            <h3>Profile Status</h3>
+            <ul class="status-list">
+                <li>{% if has_photo %}✓{% else %}✗{% endif %} Profile photo uploaded</li>
+                <li>{% if has_resume %}✓{% else %}✗{% endif %} Resume uploaded</li>
+                <li>✓ Account active</li>
+                <li>{% if user.email %}✓{% else %}✗{% endif %} Email verified</li>
+            </ul>
+        </section>
+
+        <!-- Form Actions -->
+        <div class="form-actions-full">
+            <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elements
+    const fileInput = document.getElementById('id_profile_photo');
+    const avatarImgs = document.querySelectorAll('.avatar-img');
+    const avatarInitials = document.querySelectorAll('.avatar-initials');
+
+    // Ensure the real file input is clickable (override any global display:none)
+    if (fileInput) {
+        fileInput.style.display = 'block';
+        fileInput.style.position = 'absolute';
+        fileInput.style.left = '-9999px';
+    }
+
+    // Change Photo button
+    const photoBtn = document.getElementById('photoBtn');
+    if (photoBtn && fileInput) {
+        photoBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+    }
+
+    // Preview on file select
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    // Update existing avatar images
+                    avatarImgs.forEach(img => { img.src = ev.target.result; });
+                    // Replace any initials placeholders with images
+                    avatarInitials.forEach(function(initials) {
+                        const wrapper = initials.parentElement;
+                        const newImg = document.createElement('img');
+                        newImg.src = ev.target.result;
+                        newImg.className = 'avatar-img';
+                        initials.remove();
+                        wrapper.insertBefore(newImg, wrapper.firstChild);
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Hide other native file inputs (resume, etc.)
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        if (input.id !== 'id_profile_photo') {
+            input.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

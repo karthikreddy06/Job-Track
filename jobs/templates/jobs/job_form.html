@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Job{% else %}Add Job{% endif %} - JobTrack{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <header class="form-header">
+        <h1>{% if form.instance.pk %}Edit Job Application{% else %}Add Job Application{% endif %}</h1>
+        <p class="form-subtitle">{% if form.instance.pk %}Update the details below.{% else %}Create a new application entry.{% endif %}</p>
+    </header>
+
+    <form method="POST" novalidate class="job-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {% if field.field.required %}<span class="required" aria-hidden="true">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.help_text %}
+                <p class="help-text">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+                <ul class="errorlist" role="alert">
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <a href="{% url 'job_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Application</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

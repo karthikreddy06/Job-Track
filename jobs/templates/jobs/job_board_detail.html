@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} at {{ job.company }}{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="container job-detail-container">
+    <header class="page-header">
+        <a href="{% url 'job_board_list' %}" class="btn btn-ghost">← Back to Jobs</a>
+    </header>
+
+    <div class="job-detail-grid">
+        <main class="job-main">
+            <header class="job-header">
+                <h1>{{ job.title }}</h1>
+                <p class="job-company">{{ job.company }}</p>
+                {% if job.department %}
+                <p class="job-department">{{ job.department }}</p>
+                {% endif %}
+                <ul class="job-meta">
+                    <li><strong>Location:</strong> {{ job.location }}</li>
+                    <li><strong>Work Mode:</strong> {{ job.get_work_mode_display }}</li>
+                    <li><strong>Employment Type:</strong> {{ job.get_employment_type_display }}</li>
+                    <li><strong>Experience Level:</strong> {{ job.get_experience_level_display }}</li>
+                    <li><strong>Salary:</strong> {{ job.salary|default:"Not specified" }}</li>
+                    <li><strong>Posted:</strong> {{ job.posted_at|date:"M d, Y" }}</li>
+                    {% if job.expires_at %}
+                    <li><strong>Apply by:</strong> {{ job.expires_at|date:"M d, Y" }}</li>
+                    {% endif %}
+                </ul>
+            </header>
+
+            <section class="job-section">
+                <h2>About this role</h2>
+                <p>{{ job.description|linebreaks }}</p>
+            </section>
+
+            {% if job.requirements %}
+            <section class="job-section">
+                <h2>Requirements</h2>
+                <p>{{ job.requirements|linebreaks }}</p>
+            </section>
+            {% endif %}
+
+            {% if job.skills %}
+            <section class="job-section">
+                <h2>Skills</h2>
+                <p>{{ job.skills }}</p>
+            </section>
+            {% endif %}
+        </main>
+
+        <aside class="job-sidebar">
+            <div class="card job-summary">
+                <h3>Job Summary</h3>
+                <ul>
+                    <li><strong>Salary:</strong> {{ job.salary|default:"Not specified" }}</li>
+                    <li><strong>Location:</strong> {{ job.location }}</li>
+                    <li><strong>Work mode:</strong> {{ job.get_work_mode_display }}</li>
+                    <li><strong>Employment type:</strong> {{ job.get_employment_type_display }}</li>
+                    <li><strong>Experience:</strong> {{ job.get_experience_level_display }}</li>
+                    <li><strong>Posted:</strong> {{ job.posted_at|date:"M d, Y" }}</li>
+                    {% if job.expires_at %}
+                    <li><strong>Apply by:</strong> {{ job.expires_at|date:"M d, Y" }}</li>
+                    {% endif %}
+                </ul>
+
+                {% if user.is_authenticated %}
+                  {% if user.profile.role == "SEEKER" %}
+                    {% if has_applied %}
+                      <p class="status-applied">Already Applied</p>
+                      <a href="{% url 'my_applications' %}" class="btn btn-primary btn-block">View My Application</a>
+                    {% else %}
+                      <a href="{% url 'apply_job' job.pk %}" class="btn btn-primary btn-block">Apply Now</a>
+                    {% endif %}
+                  {% elif user.profile.role == "EMPLOYER" %}
+                    {% if is_owner %}
+                      <p class="status-owner">Your Job Posting</p>
+                      <a href="{% url 'edit_job' job.pk %}" class="btn btn-secondary btn-block">Manage Job</a>
+                    {% else %}
+                      <p class="status-other">You cannot apply to this job.</p>
+                    {% endif %}
+                  {% endif %}
+                {% else %}
+                  <a href="{% url 'login' %}" class="btn btn-primary btn-block">Login to Apply</a>
+                {% endif %}
+
+                <!-- Employer contact info -->
+                {% with emp_profile=job.employer.profile %}
+                {% if emp_profile.company_name or emp_profile.contact_email or emp_profile.contact_phone %}
+                <hr style="margin:var(--space-4) 0; border-color:var(--color-border-light);">
+                <h4 style="font-size:var(--font-size-sm); font-weight:var(--font-weight-semibold); margin-bottom:var(--space-2);">Employer Contact</h4>
+                <ul style="font-size:var(--font-size-sm); color:var(--color-text-secondary); line-height:1.8;">
+                    {% if emp_profile.company_name %}
+                    <li><strong>Company:</strong> {{ emp_profile.company_name }}</li>
+                    {% endif %}
+                    {% if emp_profile.contact_email %}
+                    <li><strong>Email:</strong> <a href="mailto:{{ emp_profile.contact_email }}">{{ emp_profile.contact_email }}</a></li>
+                    {% endif %}
+                    {% if emp_profile.contact_phone %}
+                    <li><strong>Phone:</strong> {{ emp_profile.contact_phone }}</li>
+                    {% endif %}
+                </ul>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

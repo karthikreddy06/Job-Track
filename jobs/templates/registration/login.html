@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome back{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="grid-template-columns:1fr; justify-items:center;">
+    <main class="auth-form-card" style="max-width:400px; width:100%;">
+        <header class="auth-form-header" style="text-align:center;">
+            <a class="nav-brand" href="{% url 'home' %}" aria-label="JobTrack home" style="justify-content:center; margin-bottom:var(--space-4);">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M9 12h6M12 9v6"/>
+                </svg>
+                JobTrack
+            </a>
+            <h1>Welcome back</h1>
+            <p class="form-subtitle">Sign in to continue to your JobTrack workspace.</p>
+        </header>
+
+        <form method="post" novalidate class="job-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Email or Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="errorlist" role="alert">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <ul class="errorlist" role="alert">
+                        {% for error in form.password.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+        </form>
+
+        <footer class="auth-form-footer">
+            Don't have an account? <a href="{% url 'register' %}">Create one</a>
+        </footer>
+    </main>
+</div>
+{% endblock %}

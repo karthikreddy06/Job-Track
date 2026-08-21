@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants for {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <a href="{% url 'my_jobs' %}" class="btn btn-ghost">← Back to My Jobs</a>
+        <div>
+            <h1>Applicants</h1>
+            <p class="page-subtitle">{{ job.title }} at {{ job.company }}</p>
+        </div>
+    </header>
+
+    {% if applications %}
+        <div class="applicants-table-wrapper" role="region" aria-label="Applicants list">
+            <table class="applicants-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Email</th>
+                        <th>Applied</th>
+                        <th>Status</th>
+                        <th>Cover Letter</th>
+                        <th>Resume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ app.applicant.get_full_name|default:app.applicant.username }}</td>
+                        <td>
+                            {% if app.applicant.email %}
+                                <a href="mailto:{{ app.applicant.email }}">{{ app.applicant.email }}</a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ app.applied_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <form method="post" class="status-form" aria-label="Change status for {{ app.applicant.username }}">
+                                {% csrf_token %}
+                                <select name="status" onchange="confirmStatusChange(this)" class="status-select">
+                                    {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if value == app.status %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="hidden" name="application_id" value="{{ app.pk }}">
+                            </form>
+                        </td>
+                        <td>
+                            {% if app.cover_letter %}
+                                <button type="button" class="btn btn-ghost btn-sm" data-toggle="cover-letter-{{ app.pk }}">View</button>
+                                <div id="cover-letter-{{ app.pk }}" class="cover-letter-popup" hidden>
+                                    <pre>{{ app.cover_letter }}</pre>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-close>Close</button>
+                                </div>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.resume %}
+                                <a href="{{ app.resume.url }}" class="btn btn-primary btn-sm" download>Download</a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile cards view -->
+        <div class="applicants-mobile-cards" role="list" aria-label="Applicants list">
+            {% for app in applications %}
+            <article class="applicant-card" role="listitem">
+                <header class="applicant-card-header">
+                    <div>
+                        <h3 class="applicant-card-name">{{ app.applicant.get_full_name|default:app.applicant.username }}</h3>
+                    </div>
+                    <span class="status-badge status-{{ app.status|lower }}">{{ app.get_status_display }}</span>
+                </header>
+
+                <div class="applicant-card-meta">
+                    <span>Email: 
+                        {% if app.applicant.email %}
+                            <a href="mailto:{{ app.applicant.email }}">{{ app.applicant.email }}</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                    <span>Applied {{ app.applied_at|date:"M d, Y H:i" }}</span>
+                </div>
+
+                <div class="applicant-card-status">
+                    <form method="post" class="status-form" style="flex: 1;" aria-label="Change status for {{ app.applicant.username }}">
+                        {% csrf_token %}
+                        <select name="status" onchange="confirmStatusChange(this)" class="status-select">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if value == app.status %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="hidden" name="application_id" value="{{ app.pk }}">
+                    </form>
+                </div>
+
+                <div class="applicant-card-actions">
+                    {% if app.cover_letter %}
+                        <button type="button" class="btn btn-ghost btn-sm" data-toggle="cover-letter-{{ app.pk }}">View Cover Letter</button>
+                        <div id="cover-letter-{{ app.pk }}" class="cover-letter-popup" hidden>
+                            <pre>{{ app.cover_letter }}</pre>
+                            <button type="button" class="btn btn-ghost btn-sm" data-close>Close</button>
+                        </div>
+                    {% endif %}
+                    {% if app.resume %}
+                        <a href="{{ app.resume.url }}" class="btn btn-primary btn-sm" download>Download Resume</a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>No Applicants Yet</h2>
+            <p>No one has applied to this job posting.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle');
+        const el = document.getElementById(targetId);
+        if (el) el.hidden = false;
+    });
+});
+document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const popup = btn.closest('.cover-letter-popup');
+        if (popup) popup.hidden = true;
+    });
+});
+
+function confirmStatusChange(select) {
+    const value = select.value;
+    if (value === 'Accepted' || value === 'Rejected') {
+        const message = value === 'Accepted' 
+            ? 'Are you sure you want to mark this applicant as Accepted?'
+            : 'Are you sure you want to reject this applicant?';
+        if (confirm(message)) {
+            select.form.submit();
+        } else {
+            select.value = select.dataset.previousValue || '';
+        }
+    } else {
+        select.form.submit();
+    }
+}
+
+document.querySelectorAll('.status-select').forEach(sel => {
+    sel.addEventListener('focus', () => {
+        sel.dataset.previousValue = sel.value;
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Employer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <div>
+            <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+            <p class="page-subtitle">Manage your job postings and applicants from one place.</p>
+        </div>
+        <a href="{% url 'post_job' %}" class="btn btn-primary">Post New Job</a>
+    </header>
+
+    <!-- Stats -->
+    <div class="dashboard-stats" role="region" aria-label="Job posting statistics">
+        <div class="stats-grid">
+            <article class="stat-card total">
+                <span class="stat-label">Total Jobs Posted</span>
+                <span class="stat-value">{{ total_jobs }}</span>
+            </article>
+            <article class="stat-card active">
+                <span class="stat-label">Active Jobs</span>
+                <span class="stat-value">{{ active_jobs }}</span>
+            </article>
+            <article class="stat-card inactive">
+                <span class="stat-label">Inactive Jobs</span>
+                <span class="stat-value">{{ inactive_jobs }}</span>
+            </article>
+            <article class="stat-card applicants">
+                <span class="stat-label">Total Applicants</span>
+                <span class="stat-value">{{ total_applicants }}</span>
+            </article>
+        </div>
+    </div>
+
+    <!-- Your Job Postings -->
+    <section class="recent-section">
+        <h2>Your Job Postings</h2>
+        {% if jobs %}
+            <div class="job-grid" role="list" aria-label="Your job postings">
+                {% for job in jobs %}
+                <article class="job-card" role="listitem">
+                    <header class="job-card-header">
+                        <div>
+                            <h2>{{ job.title }}</h2>
+                            <p class="job-title">{{ job.company }}</p>
+                        </div>
+                        <span class="status-badge {% if job.is_active %}status-active{% else %}status-inactive{% endif %}">
+                            {% if job.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </header>
+
+                    <div class="job-meta">
+                        <span>Posted {{ job.posted_at|date:"M d, Y" }}</span>
+                        <span>{{ job.applicant_count }} applicant{{ job.applicant_count|pluralize }}</span>
+                        <span>Pending: {{ job.pending_count }}</span>
+                        <span>Interviews: {{ job.interview_count }}</span>
+                        <span>Accepted: {{ job.accepted_count }}</span>
+                        <span>Rejected: {{ job.rejected_count }}</span>
+                    </div>
+
+                    <div class="job-actions">
+                        <a href="{% url 'job_applicants' job.pk %}" class="btn btn-primary btn-sm">View Applicants</a>
+                        <a href="{% url 'edit_job' job.pk %}" class="btn btn-ghost btn-sm">Manage Job</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <h2>No Job Postings Yet</h2>
+                <p>You haven't posted any jobs.</p>
+                <a href="{% url 'post_job' %}" class="btn btn-primary">Post Your First Job</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
