@@ -1,9 +1,9 @@
 from django.contrib import admin
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
+from django.views.static import serve
 from jobs import views as jobs_views
 from django.conf import settings
-from django.conf.urls.static import static
 
 
 urlpatterns = [
@@ -16,6 +16,6 @@ urlpatterns = [
     path("login/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("logout/", jobs_views.logout_view, name="logout"),
     path("register/", jobs_views.register, name="register"),
+    # Serve uploaded media files in production (Render) as well as development
+    path("media/<path:path>", serve, {"document_root": settings.MEDIA_ROOT}),
 ]
-
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
