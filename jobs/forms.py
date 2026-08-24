@@ -75,7 +75,7 @@ class EmployerProfileForm(forms.ModelForm):
             "phone": forms.TextInput(attrs={"class": "form-input"}),
             "location": forms.TextInput(attrs={"class": "form-input"}),
             "contact_email": forms.EmailInput(attrs={"class": "form-input"}),
-            "profile_photo": forms.ClearableFileInput(attrs={"class": "form-input", "accept": "image/jpeg,image/png,image/webp", "style": "display:block; position:absolute; left:-9999px;"}),
+            "profile_photo": forms.ClearableFileInput(attrs={"class": "form-input", "accept": ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp", "style": "display:block; position:absolute; left:-9999px;"}),
             "company_name": forms.TextInput(attrs={"class": "form-input"}),
             "company_location": forms.TextInput(attrs={"class": "form-input"}),
             "company_website": forms.URLInput(attrs={"class": "form-input"}),

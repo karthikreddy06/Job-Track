@@ -60,7 +60,7 @@
             </div>
             <!-- Change Photo button inside header -->
             <div class="photo-change-wrap">
-                <button type="button" class="btn btn-photo" id="photoBtn">Change Photo</button>
+                <label for="id_profile_photo" class="btn btn-photo" id="photoBtn">Change Photo</label>
                 {{ profile_form.profile_photo }}
                 {% if profile_form.profile_photo.errors %}<div class="field-error">{{ profile_form.profile_photo.errors }}</div>{% endif %}
                 <p class="photo-hint">JPG, PNG or WEBP • max 5 MB</p>
@@ -241,13 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fileInput.style.left = '-9999px';
     }
 
-    // Change Photo button
-    const photoBtn = document.getElementById('photoBtn');
-    if (photoBtn && fileInput) {
-        photoBtn.addEventListener('click', function() {
-            fileInput.click();
-        });
-    }
+    // Change Photo button (label) triggers file input natively; no JS needed.
 
     // Preview on file select
     if (fileInput) {
