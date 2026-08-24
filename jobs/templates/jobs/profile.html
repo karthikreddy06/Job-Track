@@ -180,7 +180,7 @@
         <!-- Resume -->
         <section class="card form-section accent-green">
             <h3>Resume</h3>
-            <div class="resume-card">
+            <div class="resume-card" id="resumeCard">
                 {% if has_resume %}
                     <div class="resume-info">
                         <svg class="resume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -229,24 +229,28 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const fileInput = document.getElementById('id_profile_photo');
+    const photoInput = document.getElementById('id_profile_photo');
     const avatarWrapper = document.getElementById('avatarWrapper');
     const avatarPreview = document.getElementById('avatarPreview');
     const avatarInitials = document.getElementById('avatarInitials');
 
-    // Ensure the real file input is clickable (override any global display:none)
-    if (fileInput) {
-        fileInput.style.display = 'block';
-        fileInput.style.position = 'absolute';
-        fileInput.style.left = '-9999px';
-        fileInput.style.opacity = '0';
-        fileInput.style.width = '0.1px';
-        fileInput.style.height = '0.1px';
+    function hideFileInput(input) {
+        if (input) {
+            input.style.display = 'block';
+            input.style.position = 'absolute';
+            input.style.left = '-9999px';
+            input.style.opacity = '0';
+            input.style.width = '0.1px';
+            input.style.height = '0.1px';
+        }
     }
 
-    // Preview on file select
-    if (fileInput) {
-        fileInput.addEventListener('change', function(e) {
+    // Hide native file inputs safely while keeping label triggers active
+    hideFileInput(photoInput);
+
+    // Photo preview on file select
+    if (photoInput) {
+        photoInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
 
@@ -254,14 +258,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
             if (!validTypes.includes(file.type)) {
                 alert('Only JPG, PNG, or WEBP images are allowed.');
-                fileInput.value = '';
+                photoInput.value = '';
                 return;
             }
 
             // Validate file size (5 MB)
             if (file.size > 5 * 1024 * 1024) {
                 alert('Image file size must be under 5 MB.');
-                fileInput.value = '';
+                photoInput.value = '';
                 return;
             }
 
@@ -284,12 +288,48 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Hide other native file inputs (resume, etc.)
-    document.querySelectorAll('input[type="file"]').forEach(input => {
-        if (input.id !== 'id_profile_photo') {
-            input.style.display = 'none';
-        }
-    });
+    // Resume file selection handling
+    const resumeInput = document.getElementById('id_resume');
+    hideFileInput(resumeInput);
+
+    if (resumeInput) {
+        resumeInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validate PDF format
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Only PDF files are allowed.');
+                resumeInput.value = '';
+                return;
+            }
+
+            // Validate file size (10 MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Resume file size must be under 10 MB.');
+                resumeInput.value = '';
+                return;
+            }
+
+            const resumeCard = document.getElementById('resumeCard');
+            if (resumeCard) {
+                const fileName = file.name;
+                resumeCard.innerHTML = `
+                    <div class="resume-info">
+                        <svg class="resume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <div>
+                            <strong>${fileName}</strong>
+                            <span class="resume-meta">PDF • Selected (Click 'Save Changes' to upload)</span>
+                        </div>
+                    </div>
+                    <div class="resume-actions">
+                        <label for="id_resume" class="btn btn-secondary btn-sm">Choose Different File</label>
+                    </div>
+                `;
+                resumeCard.appendChild(resumeInput);
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

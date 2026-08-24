@@ -32,8 +32,8 @@ class SeekerProfileForm(forms.ModelForm):
             "phone": forms.TextInput(attrs={"class": "form-input"}),
             "location": forms.TextInput(attrs={"class": "form-input"}),
             "contact_email": forms.EmailInput(attrs={"class": "form-input"}),
-            "profile_photo": forms.FileInput(attrs={"class": "form-input", "accept": "image/jpeg,image/png,image/webp", "style": "display:block; position:absolute; left:-9999px;"}),
-            "resume": forms.ClearableFileInput(attrs={"class": "form-input", "accept": "application/pdf"}),
+            "profile_photo": forms.FileInput(attrs={"class": "form-input", "accept": "image/jpeg,image/png,image/webp", "style": "display:block; position:absolute; left:-9999px; opacity:0; width:0.1px; height:0.1px;"}),
+            "resume": forms.FileInput(attrs={"class": "form-input", "accept": "application/pdf", "style": "display:block; position:absolute; left:-9999px; opacity:0; width:0.1px; height:0.1px;"}),
             "skills": forms.Textarea(attrs={"class": "form-input", "rows": 3, "placeholder": "Python, Django, React, SQL"}),
             "bio": forms.Textarea(attrs={"class": "form-input", "rows": 4, "placeholder": "Tell us about yourself..."}),
         }
