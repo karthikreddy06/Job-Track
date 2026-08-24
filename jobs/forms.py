@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import UploadedFile
 from .models import Job, JobPosting, Application, Profile
 
 
@@ -39,7 +40,7 @@ class SeekerProfileForm(forms.ModelForm):
 
     def clean_profile_photo(self):
         photo = self.cleaned_data.get("profile_photo")
-        if photo:
+        if photo and isinstance(photo, UploadedFile):
             valid_types = ["image/jpeg", "image/png", "image/webp"]
             if photo.content_type not in valid_types:
                 raise forms.ValidationError("Only JPG, PNG, or WEBP images are allowed.")
@@ -49,7 +50,7 @@ class SeekerProfileForm(forms.ModelForm):
 
     def clean_resume(self):
         resume = self.cleaned_data.get("resume")
-        if resume:
+        if resume and isinstance(resume, UploadedFile):
             if resume.content_type != "application/pdf":
                 raise forms.ValidationError("Only PDF files are allowed.")
             if resume.size > 10 * 1024 * 1024:
@@ -85,7 +86,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     def clean_profile_photo(self):
         photo = self.cleaned_data.get("profile_photo")
-        if photo:
+        if photo and isinstance(photo, UploadedFile):
             valid_types = ["image/jpeg", "image/png", "image/webp"]
             if photo.content_type not in valid_types:
                 raise forms.ValidationError("Only JPG, PNG, or WEBP images are allowed.")
@@ -129,11 +130,12 @@ class ApplicationForm(forms.ModelForm):
         if not resume:
             raise forms.ValidationError("Resume is required.")
         # Check content type
-        if resume.content_type != "application/pdf":
-            raise forms.ValidationError("Only PDF files are allowed.")
-        # Check file size (5 MB)
-        if resume.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("File size must be under 5 MB.")
+        if isinstance(resume, UploadedFile):
+            if resume.content_type != "application/pdf":
+                raise forms.ValidationError("Only PDF files are allowed.")
+            # Check file size (5 MB)
+            if resume.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("File size must be under 5 MB.")
         return resume
 
 
