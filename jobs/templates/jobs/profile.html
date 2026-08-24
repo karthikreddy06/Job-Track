@@ -45,7 +45,7 @@
         <!-- Profile Header -->
         <section class="card profile-header-card">
             <div class="profile-header-inner">
-                <div class="avatar-wrapper">
+                <div class="avatar-wrapper" id="avatarWrapper">
                     {% if has_photo %}
                         <img src="{{ profile.profile_photo.url }}" alt="{{ user.get_full_name|default:user.username }}" class="avatar-img" id="avatarPreview">
                     {% else %}
@@ -229,41 +229,58 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Elements
     const fileInput = document.getElementById('id_profile_photo');
-    const avatarImgs = document.querySelectorAll('.avatar-img');
-    const avatarInitials = document.querySelectorAll('.avatar-initials');
+    const avatarWrapper = document.getElementById('avatarWrapper');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarInitials = document.getElementById('avatarInitials');
 
     // Ensure the real file input is clickable (override any global display:none)
     if (fileInput) {
         fileInput.style.display = 'block';
         fileInput.style.position = 'absolute';
         fileInput.style.left = '-9999px';
+        fileInput.style.opacity = '0';
+        fileInput.style.width = '0.1px';
+        fileInput.style.height = '0.1px';
     }
-
-    // Change Photo button (label) triggers file input natively; no JS needed.
 
     // Preview on file select
     if (fileInput) {
         fileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
-            if (file && file.type.startsWith('image/')) {
-                const reader = new FileReader();
-                reader.onload = function(ev) {
-                    // Update existing avatar images
-                    avatarImgs.forEach(img => { img.src = ev.target.result; });
-                    // Replace any initials placeholders with images
-                    avatarInitials.forEach(function(initials) {
-                        const wrapper = initials.parentElement;
-                        const newImg = document.createElement('img');
-                        newImg.src = ev.target.result;
-                        newImg.className = 'avatar-img';
-                        initials.remove();
-                        wrapper.insertBefore(newImg, wrapper.firstChild);
-                    });
-                };
-                reader.readAsDataURL(file);
+            if (!file) return;
+
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Only JPG, PNG, or WEBP images are allowed.');
+                fileInput.value = '';
+                return;
             }
+
+            // Validate file size (5 MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image file size must be under 5 MB.');
+                fileInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                if (avatarPreview) {
+                    avatarPreview.src = ev.target.result;
+                } else if (avatarInitials && avatarWrapper) {
+                    // Replace initials with image
+                    const newImg = document.createElement('img');
+                    newImg.src = ev.target.result;
+                    newImg.className = 'avatar-img';
+                    newImg.id = 'avatarPreview';
+                    newImg.alt = "{{ user.get_full_name|default:user.username|escapejs }}";
+                    avatarInitials.remove();
+                    avatarWrapper.insertBefore(newImg, avatarWrapper.firstChild);
+                }
+            };
+            reader.readAsDataURL(file);
         });
     }
 
